@@ -1,15 +1,26 @@
 # Practical 01 — Ubuntu Server Setup and Linux Administration
 
-**Author:** Radhesh Bhuva    
+**Author:** Radhesh Bhuva
 **Environment:** Windows host, Oracle VirtualBox 7.x, Ubuntu Server guest  
 **Status:** Practical 1.01–1.07 practiced; selected Nano, SSH and APT troubleshooting observations documented from my supplied Google search conversation. The initial keyboard fix and successful SSH/paste verification remain unconfirmed.  
 **Last documentation update:** 27 December 2026
 
-## 1. Aim
+**Aim:** Set up an Ubuntu Server virtual machine as a local, no-cloud-cost environment for Linux administration, DevOps and cloud infrastructure practice.
 
-Set up an Ubuntu Server virtual machine as a local, no-cloud-cost environment for Linux administration, DevOps and cloud infrastructure practice.
+**Documentation standard:** This three-part structure is the default for my future Cloud Computing and DevOps practical reports until I request a change: (1) How I set up the server/service, (2) Commands I performed or practiced, and (3) All troubleshooting and research. Reported execution, reference commands, and unconfirmed recovery actions are kept distinct.
 
-## 2. Requirements and configuration
+**Contents**
+
+- [1. How I Set Up the Server](#1-how-i-set-up-the-server)
+- [2. Commands I Performed and Practiced](#2-commands-i-performed-and-practiced)
+- [3. Troubleshooting and Research](#3-troubleshooting-and-research)
+- [Appendix — Progress, Learning and References](#appendix--progress-learning-and-references)
+
+---
+
+## 1. How I Set Up the Server
+
+### 1.1 Requirements and configuration
 
 | Component | Configuration |
 |---|---|
@@ -27,16 +38,16 @@ Set up an Ubuntu Server virtual machine as a local, no-cloud-cost environment fo
 
 The RAM, CPU and DHCP values are the intended settings from the lab instructions. The supplied search conversation identifies the guest IPv4 address and username above; NAT is consistent with this address, but the actual adapter configuration and DHCP status have not been independently verified. The exact Ubuntu release and ISO filename have not been recorded.
 
-## 3. Installation procedure
+### 1.2 Installation procedure
 
-### 3.1 Create the virtual machine
+#### 1.2.1 Create the virtual machine
 
 1. Opened VirtualBox and selected the downloaded Ubuntu ISO in the VM creation wizard.
 2. Encountered the Unattended Guest OS Installation screen instead of the expected manual installer.
 3. Returned to the previous screen and located **Skip Unattended Installation**.
 4. Proceeded to the manual Ubuntu installation workflow. The recommended hardware configuration was 4096 MB RAM, two CPU cores and a 30 GB virtual disk.
 
-### 3.2 Ubuntu Server installer
+#### 1.2.2 Ubuntu Server installer
 
 The following selections were recommended during the guided installation. Individual selections were not independently recorded unless noted below.
 
@@ -52,7 +63,7 @@ The following selections were recommended during the guided installation. Indivi
 | SSH | Install OpenSSH Server; no imported identity |
 | Featured Server Snaps | Leave optional packages unchecked |
 
-### 3.3 Storage configuration
+#### 1.2.3 Storage configuration
 
 The storage summary displayed a 30 GB virtual disk with a guided LVM configuration. The approximate values recorded during the session were:
 
@@ -65,17 +76,307 @@ The storage summary displayed a 30 GB virtual disk with a guided LVM configurati
 
 The guided configuration was retained. Free capacity within an LVM volume group is not the same as free space inside the root filesystem.
 
-### 3.4 Optional packages and reboot
+#### 1.2.4 Optional packages and reboot
 
 Reached the Featured Server Snaps screen. The guidance was to skip optional packages such as microk8s, AWS CLI and Prometheus and install them later as required.
 
 After installation, I checked VirtualBox **Settings → Storage** because the Devices menu was not visible. The virtual optical drive was already **Empty**, confirming that no ISO needed to be removed. The virtual hard disk was retained.
 
-### 3.5 First boot
+#### 1.2.5 First boot
 
 Ubuntu booted to the console login screen. The observed hostname was `radhesh-ubuntu`. The boot output indicated cloud-init completion and SSH host key generation. This demonstrates that the guest reached the login stage, but does not establish that SSH connectivity or authenticated login works.
 
-## 4. Troubleshooting log (Practical 1.02)
+---
+
+## 2. Commands I Performed and Practiced
+
+The following sections describe Practical 1.03–1.07, which I reported practicing. The commands are grouped by topic with explanations and verification. Unless explicitly stated, individual execution and exact outputs were not recorded. The actual SSH errors and recovery recommendations are in Section 3, not presented here as successful administration commands.
+
+**Explicitly reported:** Nano editing, unsuccessful paste shortcuts, inspecting network addresses and attempting SSH, and running `apt list --installed`. The Linux user/group command list was discussed in my personal research conversation; final account state was not recorded. Other examples are reproducible practice references for the topics completed.
+
+### 2.1 Practical 1.03 — Linux system information and verification
+
+**Objective:** Identify basic operating system, hardware, network and storage information on an unfamiliar server.
+
+**Status:** Practiced (self-reported); command-by-command output not supplied.
+
+```bash
+whoami
+hostname
+hostnamectl
+lsb_release -a
+uname -r
+uname -a
+lscpu
+nproc
+free -h
+lsblk
+df -h
+ip a
+uptime
+```
+
+| Command | Purpose / expected information |
+|---|---|
+| whoami | Current authenticated user's name |
+| hostname / hostnamectl | Hostname and system metadata |
+| lsb_release -a | Ubuntu distribution and release |
+| uname -r / uname -a | Kernel release / broader system information |
+| lscpu / nproc | CPU architecture and available logical processors |
+| free -h | Human-readable memory and swap statistics |
+| lsblk | Block devices, partitions and logical volumes |
+| df -h | Mounted filesystem capacities and utilization |
+| ip a | Network interfaces and IP addresses |
+| uptime | Running time and load averages |
+
+**Validation:** Compare the reported CPU count, RAM, hostname and disk arrangement against the VM configuration. Available memory can be slightly smaller than configured RAM. The root filesystem is smaller than the full virtual disk because of other partitions and unallocated LVM capacity.
+
+**Industry application:** Initial inspection of AWS EC2 instances and production Linux servers.
+
+### 2.2 Practical 1.04 — Linux file system and directory management
+
+**Objective:** Navigate the Linux filesystem and create, edit, search, copy and organize files.
+
+**Status:** Practiced (self-reported), with Nano editing mentioned explicitly.
+
+| Directory | Purpose |
+|---|---|
+| / | Filesystem root |
+| /home | Ordinary users' home directories |
+| /root | Root user's home |
+| /etc | System configuration |
+| /var/log | Common system and application log location |
+| /tmp | Temporary data |
+| /usr | Installed programs and libraries |
+| /opt | Optional application software |
+| /proc | Virtual process and kernel information |
+| /boot | Boot-related files |
+| /dev | Device files |
+| /srv | Data served by services |
+
+Reproducible practice workflow, using a dedicated test directory rather than system directories (individual execution not independently recorded):
+
+```bash
+pwd
+ls -la
+cd ~
+mkdir -p devops-lab/{app,config,logs,backups}
+cd ~/devops-lab
+touch app/index.txt
+nano app/index.txt
+cat app/index.txt
+less app/index.txt
+cp app/index.txt backups/index.txt
+mv backups/index.txt backups/index-backup.txt
+find . -type f
+grep -n "DevOps" app/index.txt
+du -sh .
+ls -l backups
+```
+
+In Nano, enter a test line containing the word DevOps; press Ctrl+O, Enter, then Ctrl+X. Press q to exit less. grep prints matching lines only.
+
+| Command | Purpose |
+|---|---|
+| pwd / cd | Show / change current working directory |
+| ls -la | List files, including hidden entries |
+| mkdir -p | Create directories including necessary parents |
+| touch | Create an empty file or update timestamps |
+| nano | Terminal-based text editing |
+| cat / less | Display file contents / browse interactively |
+| cp / mv | Copy / move or rename files |
+| find / grep | Locate files / find matching text |
+| du -sh | Summarize actual disk usage |
+
+Optional cleanup of a test file only: `rm -i backups/index-backup.txt`. Do not use recursive or forced deletion on unfamiliar directories.
+
+**Validation:** Confirm the application, config, logs and backups directories exist and inspect the sample file contents.
+
+**Industry application:** Managing deployment directories, configuration, application assets, logs and backups.
+
+### 2.3 Practical 1.05 — User and group management
+
+**Objective:** Understand Linux multi-user access and role-based group membership.
+
+**Status:** Practiced (self-reported). My search conversation discusses creating the developer account and devops group, verification commands, and renaming developer. The final account/group configuration and whether a rename occurred are not independently established.
+
+Example lab accounts (create only if they do not already exist):
+
+```bash
+getent group devops
+sudo groupadd devops
+sudo adduser developer
+sudo adduser operator
+sudo adduser auditor
+sudo usermod -aG devops developer
+sudo usermod -aG devops operator
+id developer
+groups developer
+getent passwd developer
+getent group devops
+```
+
+If the group already exists, skip groupadd. adduser prompts for passwords interactively; keep them private. Use `-aG` together to append group membership rather than replace existing supplementary groups. New groups may require a new login session before taking effect.
+
+| User | Intended lab responsibility |
+|---|---|
+| developer | Work with application files |
+| operator | Assist with server/application operations |
+| auditor | View explicitly authorized evidence |
+
+These roles are instructional; creating the users alone does not enforce a full least-privilege policy. Do not give the test accounts sudo access by default.
+
+#### Commands researched in my Google search
+
+```bash
+sudo adduser developer
+sudo groupadd devops
+sudo usermod -aG devops developer
+id developer
+groups developer
+getent passwd
+getent group
+```
+
+| Command | Explanation |
+|---|---|
+| `sudo adduser developer` | Creates a user account, normally including a home directory and prompting for a password and optional profile details |
+| `sudo groupadd devops` | Creates a group for shared permissions |
+| `sudo usermod -aG devops developer` | Appends the existing user to the supplementary group; -a preserves other memberships, -G specifies supplementary groups |
+| `id developer` | Displays UID, primary GID and group memberships |
+| `groups developer` | Shows the user's group names; expected to include devops after successful assignment |
+| `getent passwd` | Lists account records from configured name-service databases, including local and system users |
+| `getent group` | Lists group records from configured name-service databases |
+
+The commands were discussed in my supplied search conversation; no actual UID/GID or complete output was provided. Rather than assuming a new entry is at the bottom of the output, use `getent passwd developer` or `getent group devops`.
+
+For related user-renaming research, see Section 3.3.
+
+**Validation:** id and getent should show the configured test accounts and group membership. Keep the original administrative account unchanged.
+
+**Industry application:** OS-level identity and group administration, least privilege and separation of duties.
+
+### 2.4 Practical 1.06 — File permissions and ownership
+
+**Objective:** Understand permission bits, file ownership, group access and least privilege.
+
+**Status:** Practiced (self-reported); permission output not supplied.
+
+Linux permission classes are owner, group and others. Read = 4, write = 2, execute = 1. Add these values independently for each class.
+
+| Mode | Symbolic form | Typical use |
+|---|---|---|
+| 755 | rwxr-xr-x | Executable script or traversable directory |
+| 644 | rw-r--r-- | Ordinary non-sensitive file |
+| 640 | rw-r----- | Group-readable private configuration |
+| 600 | rw------- | Owner-only file |
+| 750 | rwxr-x--- | Restricted directory or executable |
+
+Create sample files in the lab directory:
+
+```bash
+cd ~/devops-lab
+touch script.sh config.txt private.txt
+chmod 755 script.sh
+chmod 644 config.txt
+chmod 600 private.txt
+ls -l
+stat private.txt
+umask
+chmod g-w config.txt
+```
+
+The script is a placeholder until it has valid content; setting execute permission alone does not create a runnable program.
+
+If the test user and group from Practical 1.05 exist, change ownership on a disposable test file:
+
+```bash
+touch ownership-demo.txt
+sudo chown developer:devops ownership-demo.txt
+sudo chmod 640 ownership-demo.txt
+ls -l ownership-demo.txt
+```
+
+To demonstrate role-bound access, use a separate shared directory with suitable parent-directory traversal permissions:
+
+```bash
+sudo mkdir -p /srv/devops-permissions-lab
+sudo chown root:devops /srv/devops-permissions-lab
+sudo chmod 750 /srv/devops-permissions-lab
+sudo touch /srv/devops-permissions-lab/example.txt
+sudo chown developer:devops /srv/devops-permissions-lab/example.txt
+sudo chmod 640 /srv/devops-permissions-lab/example.txt
+sudo -u developer test -w /srv/devops-permissions-lab/example.txt && echo "Developer can write"
+sudo -u operator test -r /srv/devops-permissions-lab/example.txt && echo "Operator can read"
+sudo -u auditor test -r /srv/devops-permissions-lab/example.txt || echo "Auditor cannot read this file"
+```
+
+These checks assume the membership shown in Practical 1.05. Never apply chmod 777 as a blanket solution, and do not modify permissions recursively on system paths.
+
+**Validation:** Inspect owner, group and permission strings using ls -l or stat. The expected role test messages above are illustrative, not recorded results.
+
+**Industry application:** Protecting credentials, SSH keys, application configuration and service files.
+
+### 2.5 Practical 1.07 — Package management using APT
+
+**Objective:** Learn how Ubuntu installs, updates, inspects and removes software using its package manager.
+
+**Status:** Practiced (self-reported). Execution of `apt list --installed` and difficulty stopping its output are explicitly reported in the supplied search conversation; other exact command results and package versions remain unrecorded.
+
+```bash
+sudo apt update
+apt list --upgradable
+sudo apt upgrade
+sudo apt install tree
+sudo apt install htop
+apt list --installed
+apt search nginx
+apt show nginx
+tree --version
+htop --version
+dpkg -l tree htop
+sudo apt remove tree
+```
+
+Review prompts before confirming upgrades or removals. Run htop interactively if installed (`htop`, then q to exit).
+
+| Command | Purpose |
+|---|---|
+| sudo apt update | Refresh local package indices |
+| apt list --upgradable | List packages with updates available |
+| sudo apt upgrade | Upgrade installed packages, subject to APT's dependency rules |
+| sudo apt install PACKAGE | Install a selected package and dependencies |
+| apt list --installed | List installed packages |
+| apt search KEYWORD | Find packages matching a keyword |
+| apt show PACKAGE | Inspect package metadata |
+| dpkg -l PACKAGE | Inspect package status and installed version |
+| sudo apt remove PACKAGE | Uninstall package, generally retaining system configuration |
+| sudo apt purge PACKAGE | Remove package and its package-managed configuration (use only intentionally) |
+| sudo apt autoremove | Remove unneeded automatically installed packages; review the list |
+| sudo apt clean | Clear cached downloaded package files |
+
+APT resolves dependencies and communicates with configured repositories; dpkg provides lower-level package operations. Updating the package index is not the same as upgrading packages.
+
+#### Research notes — tree, htop and Nginx metadata
+
+- `tree`: displays a hierarchical view of directories and files, useful when documenting project structures.
+- `htop`: interactive process and CPU/RAM monitor, useful for Practical 1.08.
+- `apt search nginx` and `apt show nginx`: package discovery and inspection, without installing Nginx.
+- `sudo apt remove tree`: removes an installed package; package-managed configuration can remain. Purging intentionally removes package-managed configuration too.
+
+For the long-output incident, paging, filtering and package recovery commands, see Section 3.4.
+
+**Validation:** Record package version and installation status before removal; verify package removal separately if performed.
+
+**Industry application:** Provisioning Linux servers, dependency installation, security patching and reproducible infrastructure setup.
+
+---
+
+## 3. Troubleshooting and Research
+
+This section collects all observed problems, attempted actions, research findings and proposed recovery methods in one place. A reported error is evidence; suggested remedies are not marked successful until a retest confirms recovery. Installation issues, console/input behavior, SSH, account renaming and APT are organized separately below.
+
+### 3.1 VirtualBox installation, boot and keyboard issues
 
 | Issue | Action / guidance | Outcome |
 |---|---|---|
@@ -85,7 +386,7 @@ Ubuntu booted to the console login screen. The observed hostname was `radhesh-ub
 | VM restart | Closed VM and followed restart guidance | User reported issue persisted |
 | VirtualBox Soft Keyboard | Tested virtual keyboard through Input → Keyboard → Soft Keyboard | Confirmed unsuccessful |
 
-### 4.1 Additional diagnostic steps suggested (not confirmed performed)
+#### Additional keyboard/boot diagnostic steps suggested (not confirmed performed)
 
 1. Check **Machine → Pause** and resume if paused.
 2. Try switching to another virtual terminal using `Ctrl+Alt+F2` through the Soft Keyboard.
@@ -96,7 +397,7 @@ Ubuntu booted to the console login screen. The observed hostname was `radhesh-ub
 
 **Root cause:** Not established. Both physical and soft keyboard input failed during the initial boot. I subsequently reported practicing through Practical 1.07, so the initial input problem no longer appears to prevent progress. The specific recovery action has not been documented; do not infer that a restart or any other diagnostic step fixed it.
 
-### 4.2 Research case: Pasting Windows clipboard text into Nano on Ubuntu Server
+### 3.2 Nano clipboard and SSH connectivity troubleshooting
 
 **Problem encountered:** While creating and editing a text file with Nano in my VirtualBox Ubuntu Server VM, I wanted to paste copied text from Windows into the black terminal, where mouse-pointer-based interaction was unavailable or not working.
 
@@ -257,163 +558,7 @@ Use uppercase `-P` for the SCP port and lowercase `-p` for the SSH port. This ap
 
 **Result:** The supplied log confirms that the two SSH connection attempts failed (timeout and refusal). The troubleshooting procedure is documented, but the SSH session and host-to-Nano paste are not yet confirmed successful. The original keyboard issue and the clipboard issue are separate incidents.
 
-## 5. Practical 1.03 — Linux system information and verification
-
-**Objective:** Identify basic operating system, hardware, network and storage information on an unfamiliar server.
-
-**Status:** Practiced (self-reported); command-by-command output not supplied.
-
-```bash
-whoami
-hostname
-hostnamectl
-lsb_release -a
-uname -r
-uname -a
-lscpu
-nproc
-free -h
-lsblk
-df -h
-ip a
-uptime
-```
-
-| Command | Purpose / expected information |
-|---|---|
-| whoami | Current authenticated user's name |
-| hostname / hostnamectl | Hostname and system metadata |
-| lsb_release -a | Ubuntu distribution and release |
-| uname -r / uname -a | Kernel release / broader system information |
-| lscpu / nproc | CPU architecture and available logical processors |
-| free -h | Human-readable memory and swap statistics |
-| lsblk | Block devices, partitions and logical volumes |
-| df -h | Mounted filesystem capacities and utilization |
-| ip a | Network interfaces and IP addresses |
-| uptime | Running time and load averages |
-
-**Validation:** Compare the reported CPU count, RAM, hostname and disk arrangement against the VM configuration. Available memory can be slightly smaller than configured RAM. The root filesystem is smaller than the full virtual disk because of other partitions and unallocated LVM capacity.
-
-**Industry application:** Initial inspection of AWS EC2 instances and production Linux servers.
-
-## 6. Practical 1.04 — Linux file system and directory management
-
-**Objective:** Navigate the Linux filesystem and create, edit, search, copy and organize files.
-
-**Status:** Practiced (self-reported), with Nano editing mentioned explicitly.
-
-| Directory | Purpose |
-|---|---|
-| / | Filesystem root |
-| /home | Ordinary users' home directories |
-| /root | Root user's home |
-| /etc | System configuration |
-| /var/log | Common system and application log location |
-| /tmp | Temporary data |
-| /usr | Installed programs and libraries |
-| /opt | Optional application software |
-| /proc | Virtual process and kernel information |
-| /boot | Boot-related files |
-| /dev | Device files |
-| /srv | Data served by services |
-
-Example workflow, performed in a dedicated test directory rather than system directories:
-
-```bash
-pwd
-ls -la
-cd ~
-mkdir -p devops-lab/{app,config,logs,backups}
-cd ~/devops-lab
-touch app/index.txt
-nano app/index.txt
-cat app/index.txt
-less app/index.txt
-cp app/index.txt backups/index.txt
-mv backups/index.txt backups/index-backup.txt
-find . -type f
-grep -n "DevOps" app/index.txt
-du -sh .
-ls -l backups
-```
-
-In Nano, enter a test line containing the word DevOps; press Ctrl+O, Enter, then Ctrl+X. Press q to exit less. grep prints matching lines only.
-
-| Command | Purpose |
-|---|---|
-| pwd / cd | Show / change current working directory |
-| ls -la | List files, including hidden entries |
-| mkdir -p | Create directories including necessary parents |
-| touch | Create an empty file or update timestamps |
-| nano | Terminal-based text editing |
-| cat / less | Display file contents / browse interactively |
-| cp / mv | Copy / move or rename files |
-| find / grep | Locate files / find matching text |
-| du -sh | Summarize actual disk usage |
-
-Optional cleanup of a test file only: `rm -i backups/index-backup.txt`. Do not use recursive or forced deletion on unfamiliar directories.
-
-**Validation:** Confirm the application, config, logs and backups directories exist and inspect the sample file contents.
-
-**Industry application:** Managing deployment directories, configuration, application assets, logs and backups.
-
-## 7. Practical 1.05 — User and group management
-
-**Objective:** Understand Linux multi-user access and role-based group membership.
-
-**Status:** Practiced (self-reported). My search conversation discusses creating the developer account and devops group, verification commands, and renaming developer. The final account/group configuration and whether a rename occurred are not independently established.
-
-Example lab accounts (create only if they do not already exist):
-
-```bash
-getent group devops
-sudo groupadd devops
-sudo adduser developer
-sudo adduser operator
-sudo adduser auditor
-sudo usermod -aG devops developer
-sudo usermod -aG devops operator
-id developer
-groups developer
-getent passwd developer
-getent group devops
-```
-
-If the group already exists, skip groupadd. adduser prompts for passwords interactively; keep them private. Use `-aG` together to append group membership rather than replace existing supplementary groups. New groups may require a new login session before taking effect.
-
-| User | Intended lab responsibility |
-|---|---|
-| developer | Work with application files |
-| operator | Assist with server/application operations |
-| auditor | View explicitly authorized evidence |
-
-These roles are instructional; creating the users alone does not enforce a full least-privilege policy. Do not give the test accounts sudo access by default.
-
-#### Commands researched in my Google search
-
-```bash
-sudo adduser developer
-sudo groupadd devops
-sudo usermod -aG devops developer
-id developer
-groups developer
-getent passwd
-getent group
-```
-
-| Command | Explanation |
-|---|---|
-| `sudo adduser developer` | Creates a user account, normally including a home directory and prompting for a password and optional profile details |
-| `sudo groupadd devops` | Creates a group for shared permissions |
-| `sudo usermod -aG devops developer` | Appends the existing user to the supplementary group; -a preserves other memberships, -G specifies supplementary groups |
-| `id developer` | Displays UID, primary GID and group memberships |
-| `groups developer` | Shows the user's group names; expected to include devops after successful assignment |
-| `getent passwd` | Lists account records from configured name-service databases, including local and system users |
-| `getent group` | Lists group records from configured name-service databases |
-
-The commands were discussed in my supplied search conversation; no actual UID/GID or complete output was provided. Rather than assuming a new entry is at the bottom of the output, use `getent passwd developer` or `getent group devops`.
-
-#### Follow-up research — renaming a Linux user
+### 3.3 User account renaming — follow-up research
 
 I asked how to change the username after creating `developer`. From a different administrative account, check that the target user exists and has no active session/processes, and choose an unused new username. Take a backup of important data. Example using the illustrative new name `devuser`:
 
@@ -439,119 +584,7 @@ ls -ld /home/devuser
 
 **Result:** Renaming was researched, not confirmed performed. The name devuser is illustrative, not the user's actual selected replacement.
 
-**Validation:** id and getent should show the configured test accounts and group membership. Keep the original administrative account unchanged.
-
-**Industry application:** OS-level identity and group administration, least privilege and separation of duties.
-
-## 8. Practical 1.06 — File permissions and ownership
-
-**Objective:** Understand permission bits, file ownership, group access and least privilege.
-
-**Status:** Practiced (self-reported); permission output not supplied.
-
-Linux permission classes are owner, group and others. Read = 4, write = 2, execute = 1. Add these values independently for each class.
-
-| Mode | Symbolic form | Typical use |
-|---|---|---|
-| 755 | rwxr-xr-x | Executable script or traversable directory |
-| 644 | rw-r--r-- | Ordinary non-sensitive file |
-| 640 | rw-r----- | Group-readable private configuration |
-| 600 | rw------- | Owner-only file |
-| 750 | rwxr-x--- | Restricted directory or executable |
-
-Create sample files in the lab directory:
-
-```bash
-cd ~/devops-lab
-touch script.sh config.txt private.txt
-chmod 755 script.sh
-chmod 644 config.txt
-chmod 600 private.txt
-ls -l
-stat private.txt
-umask
-chmod g-w config.txt
-```
-
-The script is a placeholder until it has valid content; setting execute permission alone does not create a runnable program.
-
-If the test user and group from Practical 1.05 exist, change ownership on a disposable test file:
-
-```bash
-touch ownership-demo.txt
-sudo chown developer:devops ownership-demo.txt
-sudo chmod 640 ownership-demo.txt
-ls -l ownership-demo.txt
-```
-
-To demonstrate role-bound access, use a separate shared directory with suitable parent-directory traversal permissions:
-
-```bash
-sudo mkdir -p /srv/devops-permissions-lab
-sudo chown root:devops /srv/devops-permissions-lab
-sudo chmod 750 /srv/devops-permissions-lab
-sudo touch /srv/devops-permissions-lab/example.txt
-sudo chown developer:devops /srv/devops-permissions-lab/example.txt
-sudo chmod 640 /srv/devops-permissions-lab/example.txt
-sudo -u developer test -w /srv/devops-permissions-lab/example.txt && echo "Developer can write"
-sudo -u operator test -r /srv/devops-permissions-lab/example.txt && echo "Operator can read"
-sudo -u auditor test -r /srv/devops-permissions-lab/example.txt || echo "Auditor cannot read this file"
-```
-
-These checks assume the membership shown in Practical 1.05. Never apply chmod 777 as a blanket solution, and do not modify permissions recursively on system paths.
-
-**Validation:** Inspect owner, group and permission strings using ls -l or stat. The expected role test messages above are illustrative, not recorded results.
-
-**Industry application:** Protecting credentials, SSH keys, application configuration and service files.
-
-## 9. Practical 1.07 — Package management using APT
-
-**Objective:** Learn how Ubuntu installs, updates, inspects and removes software using its package manager.
-
-**Status:** Practiced (self-reported). Execution of `apt list --installed` and difficulty stopping its output are explicitly reported in the supplied search conversation; other exact command results and package versions remain unrecorded.
-
-```bash
-sudo apt update
-apt list --upgradable
-sudo apt upgrade
-sudo apt install tree
-sudo apt install htop
-apt list --installed
-apt search nginx
-apt show nginx
-tree --version
-htop --version
-dpkg -l tree htop
-sudo apt remove tree
-```
-
-Review prompts before confirming upgrades or removals. Run htop interactively if installed (`htop`, then q to exit).
-
-| Command | Purpose |
-|---|---|
-| sudo apt update | Refresh local package indices |
-| apt list --upgradable | List packages with updates available |
-| sudo apt upgrade | Upgrade installed packages, subject to APT's dependency rules |
-| sudo apt install PACKAGE | Install a selected package and dependencies |
-| apt list --installed | List installed packages |
-| apt search KEYWORD | Find packages matching a keyword |
-| apt show PACKAGE | Inspect package metadata |
-| dpkg -l PACKAGE | Inspect package status and installed version |
-| sudo apt remove PACKAGE | Uninstall package, generally retaining system configuration |
-| sudo apt purge PACKAGE | Remove package and its package-managed configuration (use only intentionally) |
-| sudo apt autoremove | Remove unneeded automatically installed packages; review the list |
-| sudo apt clean | Clear cached downloaded package files |
-
-APT resolves dependencies and communicates with configured repositories; dpkg provides lower-level package operations. Updating the package index is not the same as upgrading packages.
-
-#### Research notes — tree, htop and Nginx metadata
-
-- `tree`: displays a hierarchical view of directories and files, useful when documenting project structures.
-- `htop`: interactive process and CPU/RAM monitor, useful for Practical 1.08.
-- `apt search nginx` and `apt show nginx`: package discovery and inspection, without installing Nginx.
-- `sudo apt remove tree`: removes an installed package; package-managed configuration can remain. Purging intentionally removes package-managed configuration too.
-
-#### Actual incident — long output from apt list --installed
+### 3.4 APT long-output incident and package troubleshooting
 
 **Observed action:** I executed:
 
@@ -582,7 +615,7 @@ apt list --installed | grep -i nginx
 
 The narrower queries make package verification easier without reading the full list. This incident teaches output pagination, filtering, and interrupting foreground commands. The successful exit key was not reported.
 
-**Common troubleshooting (reference only):**
+#### Other APT troubleshooting (reference only)
 
 - If package downloads fail, verify `ip a`, `ip route` and DNS resolution (for example, `getent hosts archive.ubuntu.com`).
 - If another package manager holds an APT lock, wait for it to complete; do not delete lock files or kill package processes casually.
@@ -590,11 +623,11 @@ The narrower queries make package verification easier without reading the full l
 - If APT reports broken dependencies, inspect the proposed changes from `sudo apt --fix-broken install` before confirming.
 - Never disable package signature verification to bypass repository errors.
 
-**Validation:** Record package version and installation status before removal; verify package removal separately if performed.
+---
 
-**Industry application:** Provisioning Linux servers, dependency installation, security patching and reproducible infrastructure setup.
+## Appendix — Progress, Learning and References
 
-## 10. Progress and evidence
+### Progress and evidence
 
 | ID | Practical | Status |
 |---|---|---|
@@ -607,7 +640,7 @@ The narrower queries make package verification easier without reading the full l
 | 1.07 | Package management | Practiced |
 | 1.08–1.20 | Processes, services, networking, firewall, storage, logs, backup, automation, security and advanced infrastructure | Planned; not claimed complete |
 
-The practical status above is based on my reported progress. My supplied Google search conversation includes actual failed SSH command transcripts, the Nano paste symptom, and the long APT output incident. The remaining commands in Sections 5–9 are reproducible references, not verified execution logs.
+The practical status above is based on my reported progress. My supplied Google search conversation includes actual failed SSH command transcripts, the Nano paste symptom, and the long APT output incident. The remaining commands in Section 2 are reproducible references, not verified execution logs.
 
 - [x] Manual installer reached
 - [x] Guided storage summary observed
@@ -629,7 +662,7 @@ The practical status above is based on my reported progress. My supplied Google 
 
 For each future entry, record the exact command, actual output, interpretation, encountered issue, action and verification. Screenshots previously shared are not embedded in this file. Before committing to a public repository, review screenshots and logs for passwords, tokens, private keys, personal identifiers, IP addresses or other data not intended for publication.
 
-## 11. AWS and career relevance
+### AWS and career relevance
 
 | Linux lab skill | AWS / industry connection |
 |---|---|
@@ -644,7 +677,7 @@ For each future entry, record the exact command, actual output, interpretation, 
 
 These are conceptual connections, not claims that AWS infrastructure was provisioned in this practical. The local lab builds a foundation for DevOps, SRE and cloud architecture work, including my DeployFixLab project.
 
-## 12. Result and next steps
+### Result and next steps
 
 I installed Ubuntu Server in VirtualBox, investigated initial console input issues, and practiced Linux administration topics through Practical 1.07. The Nano clipboard problem prompted research into terminal behavior, clipboard boundaries and remote server administration. I also documented two separate failed SSH attempts, investigated user renaming and group management, and encountered long package-list output. Successful SSH connectivity, clipboard paste, final user details and the APT recovery action remain to be verified.
 
