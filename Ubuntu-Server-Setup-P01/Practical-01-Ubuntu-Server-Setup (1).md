@@ -1,7 +1,9 @@
 # Practical 01 — Ubuntu Server Setup and Linux Administration
 
-**Author:** Radhesh Bhuva
+**Author:** Radhesh Bhuva 
+
 **Environment:** Windows host, Oracle VirtualBox 7.x, Ubuntu Server guest  
+
 **Status:** Practical 1.01–1.07 practiced; selected Nano, SSH and APT troubleshooting observations documented from my supplied Google search conversation. The initial keyboard fix and successful SSH/paste verification remain unconfirmed.  
 **Last documentation update:** 27 December 2026
 
