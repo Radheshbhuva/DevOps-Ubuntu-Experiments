@@ -73,7 +73,7 @@ The recommended reproducible installation approach is to download the official s
 
 ### 1.4 Create the Express application
 
-I created a project under my home directory, initialized an npm project, added Express, and wrote a small server in `app.js`. The source and manual execution are visible in [Screenshot 1](screenshots/1.webp).
+I created a project under my home directory, initialized an npm project, added Express, and wrote a small server in `app.js`. The source and manual execution are visible in [Screenshot 1](1.png).
 
 Application source, transcribed from the screenshot with formatting normalized:
 
@@ -133,7 +133,7 @@ I displayed `app.js` with cat, started it using Node.js, and observed the server
 - Socket inspection showed Node listening only on `127.0.0.1:3000`.
 - Process inspection showed the Node process.
 
-Evidence: [Screenshot 1](screenshots/1.webp), [Screenshot 2](screenshots/2.png).
+Evidence: [Screenshot 1](1.png), [Screenshot 2](2.png).
 
 ### 1.6 Deploy continuously with systemd
 
@@ -180,7 +180,7 @@ Before starting a service on the same port, stop the foreground Node process wit
 
 I verified the service file with systemd-analyze, reloaded systemd, enabled the service and started it. The screenshot confirms `active (running)`, `enabled` and the expected application command. A later screenshot confirms a controlled stop followed by successful startup and a healthy response.
 
-Evidence: [Screenshot 3](screenshots/3.png), [Screenshot 4](screenshots/4.png), [Screenshot 5](screenshots/5.png).
+Evidence: [Screenshot 3](3.png), [Screenshot 4](4.png), [Screenshot 5](5.png).
 
 ---
 
@@ -244,7 +244,7 @@ nano app.js
 
 The Nano save sequence is Ctrl+O, Enter, Ctrl+X. Use npm as the regular user for project dependencies rather than installing project files as root.
 
-Observed in Screenshot 1:
+Observed in [Screenshot 1](1.png):
 
 ```bash
 cat app.js
@@ -269,7 +269,7 @@ Server running on port 3000
 
 ### 2.3 Endpoint, HTTP, socket and process verification
 
-Observed in Screenshot 2 (second Ubuntu terminal):
+Observed in [Screenshot 2](2.png) (second Ubuntu terminal):
 
 ```bash
 curl http://127.0.0.1:3000
@@ -324,7 +324,7 @@ ls -la
 sudo nano /etc/systemd/system/node-app.service
 ```
 
-Correct commands observed in Screenshot 3:
+Correct commands observed in [Screenshot 3](3.png):
 
 ```bash
 sudo systemd-analyze verify /etc/systemd/system/node-app.service
@@ -366,7 +366,7 @@ The service started at 09:15:12 UTC in the captured session. Resource values are
 
 ### 2.5 Verify application availability under systemd
 
-Observed in Screenshot 4:
+Observed in [Screenshot 4](4.png):
 
 ```bash
 curl http://127.0.0.1:3000
@@ -387,7 +387,7 @@ The socket showed PID **3459**, matching the service status. Both endpoints retu
 
 ### 2.6 View application logs
 
-Observed in Screenshot 4:
+Observed in [Screenshot 4](4.png):
 
 ```bash
 sudo journalctl -u node-app
@@ -416,7 +416,7 @@ Systemd captures the app's standard output and error streams in the journal usin
 
 ### 2.7 Test service stop and startup
 
-Observed in Screenshot 4:
+Observed in [Screenshot 4](4.png):
 
 ```bash
 sudo systemctl stop node-app
@@ -456,7 +456,7 @@ sudo systemctl status node-app --no-pager
 
 ### 2.8 Login-session and boot persistence checks
 
-Observed in Screenshot 5 after logging into tty1:
+Observed in [Screenshot 5](5.png) after logging into tty1:
 
 ```bash
 systemctl is-active node-app
@@ -502,7 +502,7 @@ Confirm that the boot ID changed, the service automatically returned to active, 
 
 ### 3.2 Misspelled systemd-analyze command
 
-**Observed in Screenshot 3:**
+**Observed in [Screenshot 3](3.png):**
 
 ```text
 sudo systemd-analyse verify /etc/systemd/system/node-app.service
@@ -521,7 +521,7 @@ sudo systemd-analyze verify /etc/systemd/system/node-app.service
 
 ### 3.3 CPUAccounting warnings during service verification
 
-**Observed in Screenshot 3:** XFS-related systemd units emitted warnings that support for the option `CPUAccounting=` had been removed and that it was ignored.
+**Observed in [Screenshot 3](3.png):** XFS-related systemd units emitted warnings that support for the option `CPUAccounting=` had been removed and that it was ignored.
 
 **Interpretation:** These warnings refer to existing system-supplied XFS units rather than an error shown for `node-app.service`. They did not prevent the demonstrated service startup.
 
@@ -531,7 +531,7 @@ sudo systemd-analyze verify /etc/systemd/system/node-app.service
 
 ### 3.4 Used system instead of systemctl
 
-**Observed in Screenshot 3:**
+**Observed in [Screenshot 3](3.png):**
 
 ```text
 sudo system status node-app
@@ -550,7 +550,7 @@ sudo systemctl status node-app
 
 ### 3.5 Malformed HTTP URL and curl error 6
 
-**Observed in Screenshot 4:**
+**Observed in [Screenshot 4](4.png):**
 
 ```text
 curl http://127.0.0.1.3000
@@ -570,7 +570,7 @@ curl http://127.0.0.1:3000/health
 
 ### 3.6 Unmatched quote while filtering socket output
 
-**Observed in Screenshot 4:** A command similar to `sudo ss -ltnp | grep 3000"` left Bash at its continuation prompt. The screenshot shows cancellation with Ctrl+C followed by a successful corrected command.
+**Observed in [Screenshot 4](4.png):** A command similar to `sudo ss -ltnp | grep 3000"` left Bash at its continuation prompt. The screenshot shows cancellation with Ctrl+C followed by a successful corrected command.
 
 **Correction:**
 
@@ -582,7 +582,7 @@ sudo ss -ltnp | grep ':3000'
 
 ### 3.7 journalctl spelling, option and argument errors
 
-**Observed in Screenshot 4:**
+**Observed in [Screenshot 4](4.png):**
 
 | Incorrect command | Observed error / cause |
 |---|---|
@@ -638,46 +638,45 @@ curl -i http://127.0.0.1:3000/health
 
 ### Screenshot folder and evidence index
 
-The five output screenshots are separate files. Keep them in a directory called `screenshots/` next to this Markdown report, with the original filenames and extensions. The relative links then work when viewed on GitHub.
+The five screenshot files are stored next to this Markdown report. Each numbered screenshot reference links directly to its corresponding PNG file.
 
 ```text
-02-NodeJS-Deployment/
+NodeJs-Deploy-Linux-P02/
 ├── Practical-02-NodeJS-Deployment.md
-└── screenshots/
-    ├── 1.webp
-    ├── 2.png
-    ├── 3.png
-    ├── 4.png
-    └── 5.png
+├── 1.png
+├── 2.png
+├── 3.png
+├── 4.png
+└── 5.png
 ```
 
 | Evidence | What it proves |
 |---|---|
-| [1.webp](screenshots/1.webp) | Source code displayed and manual Node server startup |
-| [2.png](screenshots/2.png) | Second terminal login, successful root and health responses, HTTP 200, listening socket and process |
-| [3.png](screenshots/3.png) | Unit verification warnings/typos, daemon reload, enablement, active running service and process path |
-| [4.png](screenshots/4.png) | URL/command errors and corrections, healthy endpoints, active/enabled state, journal logs, controlled service stop/start and recovery |
-| [5.png](screenshots/5.png) | Active service and healthy response during a subsequent login session; not standalone proof of reboot |
+| [1.png](1.png) | Source code displayed and manual Node server startup |
+| [2.png](2.png) | Second terminal login, successful root and health responses, HTTP 200, listening socket and process |
+| [3.png](3.png) | Unit verification warnings/typos, daemon reload, enablement, active running service and process path |
+| [4.png](4.png) | URL/command errors and corrections, healthy endpoints, active/enabled state, journal logs, controlled service stop/start and recovery |
+| [5.png](5.png) | Active service and healthy response during a subsequent login session; not standalone proof of reboot |
 
-#### Screenshot 1 — Application implementation and manual startup
+#### [Screenshot 1](1.png) — Application implementation and manual startup
 
-![Node.js and Express source code with manual server startup](screenshots/1.webp)
+![Node.js and Express source code with manual server startup](1.png)
 
-#### Screenshot 2 — Endpoint, HTTP and process verification
+#### [Screenshot 2](2.png) — Endpoint, HTTP and process verification
 
-![Successful local HTTP requests and Node listening on port 3000](screenshots/2.png)
+![Successful local HTTP requests and Node listening on port 3000](2.png)
 
-#### Screenshot 3 — systemd deployment
+#### [Screenshot 3](3.png) — systemd deployment
 
-![Systemd service enabled and actively running the Node.js application](screenshots/3.png)
+![Systemd service enabled and actively running the Node.js application](3.png)
 
-#### Screenshot 4 — Logging, troubleshooting and service recovery
+#### [Screenshot 4](4.png) — Logging, troubleshooting and service recovery
 
-![Corrected commands, application logs and successful stop-start recovery](screenshots/4.png)
+![Corrected commands, application logs and successful stop-start recovery](4.png)
 
-#### Screenshot 5 — Subsequent service health verification
+#### [Screenshot 5](5.png) — Subsequent service health verification
 
-![Active service and healthy endpoint during subsequent Ubuntu login](screenshots/5.png)
+![Active service and healthy endpoint during subsequent Ubuntu login](5.png)
 
 Review screenshots before public publication. They reveal a local username, hostname, IP addresses and system details, but no entered passwords are shown in the supplied images. Remove any details you do not wish to publish. The earlier curl installation/continuation-prompt screenshot was discussed in the lab history but is not one of these five numbered repository files.
 
